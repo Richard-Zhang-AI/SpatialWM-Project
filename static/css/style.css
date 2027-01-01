@@ -1,4 +1,4 @@
-/* Robin-World Project Page — Clean, Understated Academic Light Theme */
+/* SpatialWM Project Page — Clean, Understated Academic Light Theme */
 :root {
   --ink: #0f172a;
   --ink-soft: #475569;
@@ -62,7 +62,6 @@ a:hover { text-decoration: underline; }
   display: flex; align-items: center; gap: 9px; font-weight: 700;
   letter-spacing: .1px; color: var(--ink); white-space: nowrap;
 }
-.topnav .brand img { height: 25px; width: auto; }
 .topnav .links {
   display: flex; align-items: center; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none;
 }
@@ -129,9 +128,6 @@ a:hover { text-decoration: underline; }
 .hero h1 {
   margin: 18px 0 6px; font: 700 clamp(44px, 7.6vw, 88px)/1 var(--serif); letter-spacing: -1.5px;
   color: var(--ink); display: flex; align-items: center; justify-content: center; gap: .2em;
-}
-.hero h1 img {
-  height: .72em; width: auto;
 }
 .grad { color: var(--navy); }
 .hero .subtitle {

@@ -1,5 +1,5 @@
 (() => {
-  const demos = window.ROBIN_DEMOS || [];
+  const demos = window.SPATIALWM_DEMOS || [];
 
   // ---------- 1. Sticky nav + scrollspy ----------
   const nav = document.getElementById("topnav");
@@ -1033,7 +1033,7 @@
     geoLeftImg.src = geoLeftMode === "rgb" ? sc.rgb : m.ref;
     geoRightImg.src = m.pred;
     geoLeftLab.textContent = geoLeftMode === "rgb" ? "Input RGB" : `Ref / Sensor ${m.name}`;
-    geoRightLab.textContent = `Robin-World · ${m.name}`;
+    geoRightLab.textContent = `SpatialWM · ${m.name}`;
     geoNote.textContent = sc.note;
     if (sync3D && pcViewer) pcViewer.setScene(sc, true);
   }
@@ -1334,7 +1334,7 @@
         </div>
         <div class="sr-bubble bot" id="sr-bot-bubble" style="display:none">
           <div class="sr-who">
-            <span>ROBIN-WORLD · COGT GROUNDED RESPONSE</span>
+            <span>SpatialWM · COGT GROUNDED RESPONSE</span>
             <span class="sr-tag ${it.tagCls}">${it.tag}</span>
           </div>
           ${it.maps ? `<img class="sr-maps" src="${it.maps}" alt="F, rho, N geometric sketchpads">` : ""}
@@ -2079,8 +2079,8 @@
     qa: {
       title: "Spatial Reasoning",
       metric: "87.4% / 76.50%",
-      vid: "static/video/pillars/qa.mp4",
-      poster: "static/video/pillars/qa.jpg",
+      vid: "static/video/pillars/qa.mp4?v=spatialwm-1",
+      poster: "static/video/pillars/qa.jpg?v=spatialwm-1",
       color: "#5b4d96",
       mods: ["image", "video", "lang"],
       lanes: ["und", "gen"],
