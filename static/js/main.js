@@ -73,7 +73,7 @@
     }
   }
 
-  // ---------- 3. Reveal, staggered bar charts & count-up KPI metrics ----------
+  // ---------- 3. Reveal and staggered bar charts ----------
   function animateBars(box) {
     if (!box || box.dataset.barsDone) return;
     box.dataset.barsDone = "1";
@@ -82,42 +82,12 @@
     box.classList.add("animated");
     box.querySelectorAll(".fill").forEach((f, idx) => {
       const targetVal = parseFloat(f.dataset.v || "0");
-      const dec = (f.dataset.v || "").includes(".") ? (f.dataset.v.split(".")[1] || "").length : 0;
       const pct = Math.max(4, Math.min(100, ((targetVal - min) / (max - min)) * 100));
       f.style.transitionDelay = `${idx * 95}ms`;
       setTimeout(() => {
         f.style.width = `${pct.toFixed(1)}%`;
-        const t0 = performance.now();
-        const dur = 820;
-        const startVal = Math.max(min, targetVal * 0.65);
-        function step(now) {
-          const p = Math.min(1, (now - t0) / dur);
-          const ease = 1 - Math.pow(1 - p, 3);
-          const cur = startVal + (targetVal - startVal) * ease;
-          f.textContent = cur.toFixed(dec);
-          if (p < 1) requestAnimationFrame(step);
-          else f.textContent = f.dataset.v;
-        }
-        requestAnimationFrame(step);
+        f.textContent = f.dataset.v;
       }, idx * 95);
-    });
-  }
-
-  function animateCountups(root) {
-    (root || document).querySelectorAll(".countup:not([data-counted])").forEach((el) => {
-      el.dataset.counted = "1";
-      const target = parseFloat(el.dataset.target || "0");
-      const dec = parseInt(el.dataset.dec || "0", 10);
-      const t0 = performance.now();
-      const dur = 950;
-      function tick(now) {
-        const p = Math.min(1, (now - t0) / dur);
-        const ease = 1 - Math.pow(1 - p, 3);
-        el.textContent = (target * ease).toFixed(dec);
-        if (p < 1) requestAnimationFrame(tick);
-        else el.textContent = target.toFixed(dec);
-      }
-      requestAnimationFrame(tick);
     });
   }
 
@@ -135,19 +105,7 @@
       const pct = Math.max(12, Math.min(100, ((v - min) / (max - min)) * 100));
       setTimeout(() => {
         f.style.height = pct + "%";
-        if (valEl) {
-          const t0 = performance.now();
-          const dur = 850;
-          const start = min;
-          function step(now) {
-            const p = Math.min(1, (now - t0) / dur);
-            const ease = 1 - Math.pow(1 - p, 3);
-            valEl.textContent = (start + (v - start) * ease).toFixed(2) + "%";
-            if (p < 1) requestAnimationFrame(step);
-            else valEl.textContent = v.toFixed(2) + "%";
-          }
-          requestAnimationFrame(step);
-        }
+        if (valEl) valEl.textContent = f.dataset.v + "%";
       }, idx * 95);
     });
   }
@@ -171,7 +129,6 @@
       entries.forEach((e) => {
         if (e.isIntersecting) {
           e.target.classList.add("in");
-          animateCountups(e.target);
           revObs.unobserve(e.target);
         }
       });
@@ -184,7 +141,6 @@
       const r = el.getBoundingClientRect();
       if (r.top < vh * 0.96 && r.bottom > 40) {
         el.classList.add("in");
-        animateCountups(el);
       }
     });
   }
@@ -256,35 +212,35 @@
     enc_ctx: { x: 452,  y: 338, w: 42,  h: 108, r: 6, color: "#22d3ee", routes: ["cam", "geo", "qa", "sim"], wires: ["w-in-text", "w-img-vis", "w-enc-vlm", "w-ctx-dit"], title: "Shared Context T", meta: "Multimodal Context Tokens", desc: "Shared visual-text context sent up to Understanding and down to the DiT generator." },
     enc_img: { x: 551,  y: 272, w: 118, h: 68,  r: 5, color: "#22d3ee", routes: ["cam", "geo", "qa", "sim"], wires: ["w-img-vis", "w-img-dino", "w-img-vae"], title: "Observed Frame I₀", meta: "Visual Input", desc: "Source observation encoded simultaneously by Vision Encoder, DINOv3, and VAE." },
     enc_vis: { x: 512,  y: 369, w: 88,  h: 46,  r: 5, color: "#22d3ee", routes: ["cam", "geo", "qa", "sim"], wires: ["w-img-vis"], title: "Vision Encoder", meta: "Qwen3-VL Vision Tokens", desc: "Encodes visual patches into shared context T." },
-    enc_dino:{ x: 626,  y: 369, w: 80,  h: 46,  r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-img-dino", "w-dino-fusion"], title: "DINOv3 Encoder", meta: "16×16 Dense Correspondence", desc: "Extracts auxiliary dense geometric correspondence features H_aux." },
+    enc_dino:{ x: 626,  y: 369, w: 80,  h: 46,  r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-img-dino", "w-dino-fusion"], title: "DINOv3 Encoder", meta: "Dense Correspondence", desc: "Extracts auxiliary dense geometric correspondence features H_aux." },
     enc_vae: { x: 574,  y: 432, w: 72,  h: 40,  r: 5, color: "#38bdf8", routes: ["geo", "sim"], wires: ["w-img-vae", "w-vae-dit"], title: "Visual VAE", meta: "Image Latents", desc: "Encodes image observations into continuous DiT latent space." },
 
     vlm_ctx: { x: 323,  y: 48,  w: 310, h: 134, r: 6, color: "#a78bfa", routes: ["cam", "geo", "qa", "sim"], wires: ["w-enc-vlm", "w-vlm-s0"], title: "Qwen3-VL Self-Attention Blocks", meta: "Context T → VLM Blocks", desc: "Unified visual-language transformer shared across camera estimation, spatial QA, and DiT conditioning." },
     vlm_s0:  { x: 654,  y: 54,  w: 114, h: 118, r: 6, color: "#a78bfa", routes: ["cam", "geo", "qa", "sim"], wires: ["w-vlm-s0", "w-s0-trk"], title: "Shared State S₀", meta: "Layer-50 State · All Tasks", desc: "Base multimodal state before CoGT geometric grounding." },
-    vlm_trk: { x: 795,  y: 76,  w: 507, h: 74,  r: 10, color: "#a78bfa", routes: ["cam", "qa"], wires: ["w-s0-trk", "w-fusion-vlm", "w-fit-vlm", "w-vlm-cam", "w-vlm-qa"], title: "Reasoning & Answer Track", meta: "views S′ · question q · <think> · <answer> c A", desc: "Receives grounded tokens H and refined camera ĉ to emit <think> traces, camera c, and answer A." },
+    vlm_trk: { x: 795,  y: 76,  w: 507, h: 74,  r: 10, color: "#a78bfa", routes: ["cam", "qa"], wires: ["w-s0-trk", "w-fusion-vlm", "w-fit-vlm", "w-vlm-cam", "w-vlm-qa"], title: "Reasoning & Answer Track", meta: "Grounded tokens S′ · question q", desc: "Qwen3-VL uses geometry-augmented visual tokens to estimate camera parameters or score answer choices." },
 
-    cogt_fus:{ x: 772,  y: 278, w: 158, h: 198, r: 6, color: "#a78bfa", routes: ["qa"], wires: ["w-dino-fusion", "w-sketch-fusion", "w-fusion-vlm"], title: "CoGT · Spatial-Grounded Fusion", meta: "DINO + Sketch → Grounded Tokens H", desc: "Pools generated geometric maps on the 16×16 grid, merges DINOv3 correspondence, and injects tokens H via SGF (Eq. 4)." },
+    cogt_fus:{ x: 772,  y: 278, w: 158, h: 198, r: 6, color: "#a78bfa", routes: ["qa"], wires: ["w-dino-fusion", "w-sketch-fusion", "w-fusion-vlm"], title: "CoGT · Spatial-Grounded Fusion", meta: "DINO + Sketch → Grounded Tokens H", desc: "SGF combines geometric descriptors from 16×16 image patches with DINOv3 features. CoGT combines answer log probabilities from Direct and geometry-conditioned inference." },
     cogt_skt:{ x: 942,  y: 278, w: 198, h: 198, r: 6, color: "#34d399", routes: ["cam", "qa"], wires: ["w-geo-sketch", "w-sketch-fusion", "w-sketch-fit"], title: "CoGT · Geometric Sketchpad", meta: "Self-Generated Maps G = (F, ρ, N)", desc: "Holds pixel-aligned perspective field F, normalized inverse depth ρ, and surface normals N fed back from Generation." },
-    cogt_fit:{ x: 1152, y: 278, w: 140, h: 198, r: 6, color: "#fb7185", routes: ["cam"], wires: ["w-sketch-fit", "w-fit-vlm"], title: "CoGT · Camera-Field Fit", meta: "Residual Gate w_F(E) → Refined ĉ", desc: "Optimizes roll, pitch, and log vFoV against field F and refines camera orientation gated by residual consistency E(c^F)." },
+    cogt_fit:{ x: 1152, y: 278, w: 140, h: 198, r: 6, color: "#fb7185", routes: ["cam"], wires: ["w-sketch-fit", "w-fit-vlm"], title: "CoGT · Camera-Field Fit", meta: "Residual Gate w_F(E) → Refined ĉ", desc: "The field fit can refine roll and pitch when the estimates agree within 5°. The understanding path supplies the geometry-conditioned vFoV." },
 
     rope:    { x: 292,  y: 696, w: 84,  h: 30,  r: 12, color: "#38bdf8", routes: ["sim"], wires: ["w-in-rope"], title: "Camera-Time RoPE", meta: "Rotary Positional Encoding", desc: "Injects 6-DoF camera trajectory and physical time queries into DiT attention." },
-    dit:     { x: 409,  y: 604, w: 410, h: 174, r: 6,  color: "#38bdf8", routes: ["cam", "geo", "qa", "sim"], wires: ["w-in-rope", "w-ctx-dit", "w-vae-dit", "w-dit-rgb", "w-dit-geo"], title: "Generation · Shared SolarWM-H3 DiT", meta: "Context || Image latents || Noise · DiT blocks", desc: "Diffusion transformer where RGB appearance and geometry tokens cross-attend to image context and each other over 40 Euler steps." },
+    dit:     { x: 409,  y: 604, w: 410, h: 174, r: 6,  color: "#38bdf8", routes: ["cam", "geo", "qa", "sim"], wires: ["w-in-rope", "w-ctx-dit", "w-vae-dit", "w-dit-rgb", "w-dit-geo"], title: "Generation · Shared SolarWM-H3 DiT", meta: "Context || Image latents || Noise · DiT blocks", desc: "CoGT map synthesis uses four denoising steps. Continuous generation uses four steps per autoregressive video chunk." },
     rgb_head:{ x: 858,  y: 573, w: 64,  h: 46,  r: 5,  color: "#38bdf8", routes: ["sim"], wires: ["w-dit-rgb"], title: "RGB Appearance Head", meta: "RGB Head → Synthesized View Iₖ", desc: "Decodes RGB appearance tokens from shared DiT attention blocks." },
     geo_head:{ x: 858,  y: 700, w: 64,  h: 46,  r: 5,  color: "#34d399", routes: ["cam", "geo", "qa"], wires: ["w-dit-geo"], title: "Dense Geometry Head", meta: "Geo Head → G = (F, ρ, N)", desc: "Jointly decodes perspective field F, inverse depth ρ, and surface normals N." },
     out_rgb: { x: 958,  y: 544, w: 108, h: 127, r: 6,  color: "#38bdf8", routes: ["sim"], wires: ["w-dit-rgb", "w-rgb-sim"], title: "Generated RGB View Iₖ", meta: "RGB Head Output", desc: "Synthesized view at queried camera pose Cₖ and physical time τₖ." },
     out_geo1:{ x: 1070, y: 544, w: 108, h: 127, r: 6,  color: "#34d399", routes: ["cam", "geo", "qa"], wires: ["w-dit-geo", "w-geo-sketch", "w-geo-3d"], title: "Generated Field F", meta: "Geo Head Output", desc: "Dense perspective field encoding pixel up-vectors and ray latitudes." },
-    out_geo2:{ x: 958,  y: 675, w: 220, h: 127, r: 6,  color: "#34d399", routes: ["cam", "geo", "qa"], wires: ["w-dit-geo", "w-geo-sketch", "w-geo-3d"], title: "Generated Depth ρ & Normals N", meta: "Geo Head Output", desc: "Hole-free inverse depth and surface normals for 3D lifting and CoGT reasoning." },
+    out_geo2:{ x: 958,  y: 675, w: 220, h: 127, r: 6,  color: "#34d399", routes: ["cam", "geo", "qa"], wires: ["w-dit-geo", "w-geo-sketch", "w-geo-3d"], title: "Generated Depth ρ & Normals N", meta: "Geo Head Output", desc: "Dense inverse depth and surface normals for 3D lifting and CoGT reasoning." },
 
     cam_in:  { x: 1347, y: 49,  w: 292, h: 80,  r: 5, color: "#fb7185", routes: ["cam"], wires: ["w-vlm-cam"], title: "Camera Perception · Visual & Field", meta: "Image I₀ → Field F", desc: "Predicted horizon and pixel up-vectors overlaid on the input frame." },
-    cam_out: { x: 1649, y: 42,  w: 378, h: 96,  r: 5, color: "#fb7185", routes: ["cam"], wires: ["w-vlm-cam"], title: "Pillar 1 · Camera Calibration & Active Re-Level", meta: "31/36 #1 · MegaDepth 0.24° / 0.81° / 1.57°", desc: "Outputs roll, pitch, vFoV, elevation category, and active re-leveling feedback (−41.9% error)." },
+    cam_out: { x: 1649, y: 42,  w: 378, h: 96,  r: 5, color: "#fb7185", routes: ["cam"], wires: ["w-vlm-cam"], title: "Pillar 1 · Camera Calibration & Active Re-Level", meta: "Top or tied · 36/36 · MegaDepth 0.24° / 0.81° / 1.57°", desc: "CoGT estimates roll, pitch and vFoV. Across 128 clips, one feedback step reduces mean angular error by 41.9% according to the internal estimator." },
 
     qa_in:   { x: 1347, y: 205, w: 262, h: 106, r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-vlm-qa"], title: "Spatial Reasoning · Image + Sketchpad", meta: "I₀ + (ρ, N) Sketchpad", desc: "Self-generated depth and surface normals aligned with the observed room." },
-    qa_out:  { x: 1622, y: 213, w: 405, h: 94,  r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-vlm-qa"], title: "Pillar 3 · Geometry-Grounded Answer", meta: "CV 87.4% · VSI 76.50% · MMSI 37.2% · BLINK 50.08%", desc: "CoGT evidence resolves relative 3D layout where direct inference fails." },
+    qa_out:  { x: 1622, y: 213, w: 405, h: 94,  r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-vlm-qa"], title: "Pillar 3 · Geometry-Grounded Answer", meta: "CV 87.4% · VSI 76.50% · MMSI 37.2% · BLINK 72.96%", desc: "CoGT improves on Direct across all four spatial reasoning benchmarks." },
 
-    geo_in:  { x: 1347, y: 372, w: 680, h: 138, r: 6, color: "#34d399", routes: ["geo"], wires: ["w-geo-3d"], title: "Pillar 2 · 3D Geometry & Uncalibrated Lifting", meta: "NYUv2 δ₁ 0.992 (#1) · Normals 12.3° (#1) · Relᴾ 0.0340", desc: "Jointly generates perspective fields, inverse depth, and normals, lifting intrinsic-free 3D point clouds." },
+    geo_in:  { x: 1347, y: 372, w: 680, h: 138, r: 6, color: "#34d399", routes: ["geo"], wires: ["w-geo-3d"], title: "Pillar 2 · 3D Geometry & Uncalibrated Lifting", meta: "NYUv2 δ₁ 0.987 (#1) · Normals 12.3° (#1) · Relᴾ 0.0337", desc: "SpatialWM predicts perspective fields, inverse depth and surface normals. It lifts depth to 3D using intrinsics estimated from vFoV." },
 
     sim_in:  { x: 1219, y: 578, w: 138, h: 222, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-rgb-sim"], title: "World Sim · Anchor, JEPA Z & 3D Cloud", meta: "I₀ · JEPA State Z · 3D Cloud X*", desc: "Shared anchor frame paired with V-JEPA 2.1 world state and lifted 3D point cloud." },
-    sim_out: { x: 1381, y: 578, w: 646, h: 222, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-rgb-sim"], title: "Pillar 4 · Discrete Space & Frozen Time", meta: "WBench 79.0 · WMB 7.98 · JEPA Z (+7.74 dB) · 3D Cloud (0.934)", desc: "Generates discrete viewpoint jumps and fixed-time bullet-time views from one model." },
+    sim_out: { x: 1381, y: 578, w: 646, h: 222, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-rgb-sim"], title: "Pillar 4 · Discrete Space & Frozen Time", meta: "WBench quality 81.2 · WMB 8.45 · Cross-view +7.74 dB · Masked SSIM 0.934", desc: "Generates discrete viewpoint jumps and fixed-time bullet-time views from one model." },
   };
   const ARCH_ROUTES = {
     cam: {
@@ -292,14 +248,14 @@
       wires: ["w-img-vis", "w-enc-vlm", "w-ctx-dit", "w-vlm-s0", "w-s0-trk", "w-dit-geo", "w-geo-sketch", "w-sketch-fit", "w-fit-vlm", "w-vlm-cam"],
       color: "#9f3e52",
       title: "Path 1 · Camera Perception & Closed-Loop Feedback",
-      meta: "I → ĉ ← w_F(E)·c^F  |  η = 0.85 Feedback (−41.9%)",
-      desc: "Understanding predicts initial pose; DiT generates perspective field F; Camera-Field Fit refines roll/pitch via residual gating (60.65% Mean@1), while readback corrects camera commands.",
+      meta: "Feedback (η = 0.85) · Internal mean angular error 9.74° → 5.66° (−41.9%)",
+      desc: "Field-based refinement updates roll and pitch. CoGT achieves 60.65% mean AUC at 1° on MegaDepth.",
     },
     geo: {
       boxes: ["in_imgs", "enc_img", "enc_vis", "enc_vae", "enc_ctx", "vlm_ctx", "vlm_s0", "dit", "geo_head", "out_geo1", "out_geo2", "geo_in"],
       wires: ["w-img-vis", "w-img-vae", "w-enc-vlm", "w-ctx-dit", "w-vae-dit", "w-vlm-s0", "w-dit-geo", "w-geo-3d"],
       color: "#2b7a5e",
-      title: "Path 2 · Dense 3D Geometry & Intrinsic-Free Lifting",
+      title: "Path 2 · Dense 3D Geometry & Uncalibrated Lifting",
       meta: "G = (F, ρ, N) → X_cam = d(p)·K⁻¹·p̃",
       desc: "Shared DiT attention jointly denoises perspective fields, inverse depth, and surface normals, lifting uncalibrated 3D point clouds without ground-truth intrinsics.",
     },
@@ -308,15 +264,15 @@
       wires: ["w-in-text", "w-img-vis", "w-img-dino", "w-enc-vlm", "w-ctx-dit", "w-vlm-s0", "w-s0-trk", "w-dino-fusion", "w-dit-geo", "w-geo-sketch", "w-sketch-fusion", "w-fusion-vlm", "w-vlm-qa"],
       color: "#5b4d96",
       title: "Path 3 · Spatial Reasoning via Chain of Geometric Thought",
-      meta: "S' = S + tanh(α)·W_o·softmax(QKᵀ/√d + log(π(S)+ε))V(H)",
-      desc: "Self-generated (F, ρ, N) maps are encoded on the 16×16 grid, combined with DINOv3 features, and selectively fused into Qwen3-VL (+8.10% on VSI-Bench).",
+      meta: "S′ = S + tanh(α) · Proj_out(A V(H))",
+      desc: "CoGT fuses generated maps and DINOv3 features in Qwen3-VL, improving the VSI-Bench score by 2.65 points over Direct.",
     },
     sim: {
       boxes: ["in_imgs", "in_q", "in_cam", "in_pose", "in_time", "enc_cap", "enc_tok", "enc_img", "enc_vis", "enc_vae", "enc_ctx", "vlm_ctx", "vlm_s0", "rope", "dit", "rgb_head", "out_rgb", "sim_in", "sim_out"],
       wires: ["w-in-text", "w-img-vis", "w-img-vae", "w-enc-vlm", "w-ctx-dit", "w-vae-dit", "w-vlm-s0", "w-in-rope", "w-dit-rgb", "w-rgb-sim"],
       color: "#2563a8",
       title: "Path 4 · Controllable World Simulation",
-      meta: "Îₖ = R_θ(Z, I, Cₖ, τₖ)  |  V̂ = R_θ(Z, V, {Cₖ}, t*, Ṽ)",
+      meta: "Îₖ = R_θ(Z, I, Cₖ, τₖ)  |  V̂ = R_θ(Z, I*, {Cₖ}, t*, Ṽ)",
       desc: "Continuous trajectories condition SolarWM-H3 via 6-DoF RoPE; discrete jumps use V-JEPA 2.1 state Z (+7.74 dB cross-view); bullet-time anchors visible surfaces with 3D point clouds.",
     },
   };
@@ -491,40 +447,40 @@
       id: 1, num: "STAGE 1", title: "Camera Perception",
       color: "#9f3e52", bg: "rgba(159,62,82,.09)", tint: "rgba(159,62,82,.045)", fg: "#881337", bd: "rgba(159,62,82,.28)",
       modules: "Qwen3-VL Backbone (I₀ → c) · LoRA r=64", params: "615.3M params",
-      datasets: ["Puffin-4M", "Puffin-Cam-15M"],
+      datasets: ["Puffin-Cam-15M", "Puffin-4M", "TartanAir", "MegaDepth", "LaMAR", "OpenPano"],
     },
     {
       id: 2, num: "STAGE 2", title: "Spatial Reasoning",
       color: "#5b4d96", bg: "rgba(91,77,150,.09)", tint: "rgba(91,77,150,.045)", fg: "#4c1d95", bd: "rgba(91,77,150,.28)",
-      modules: "VLM (r=32) + Frozen DINOv3 + Spatial Fusion", params: "45.2M SGF",
-      datasets: ["VSI-590K", "CoVT", "Puffin-4M"],
+      modules: "VLM LoRA r=32 + frozen DINOv3 + SGF", params: "45.2M SGF",
+      datasets: ["VSI-590K", "SAT", "CoVT", "The Cauldron", "Puffin-4M", "MindCube", "VSI-10K", "VSR"],
     },
     {
       id: 3, num: "STAGE 3", title: "Generator Alignment",
       color: "#2563a8", bg: "rgba(37,99,168,.09)", tint: "rgba(37,99,168,.045)", fg: "#1e3a8a", bd: "rgba(37,99,168,.28)",
-      modules: "33B SolarWM-H3 DiT (Layer-50 + Cam RoPE) · r=384", params: "2.08B params",
+      modules: "33B SolarWM-H3 DiT (Layer 50 + Cam RoPE) · LoRA r=384", params: "2.08B params",
       datasets: ["Puffin-Traj-1M", "RealEstate10K"],
     },
     {
       id: 4, num: "STAGE 4", title: "Dense 3D Geometry",
       color: "#2b7a5e", bg: "rgba(43,122,94,.09)", tint: "rgba(43,122,94,.045)", fg: "#14532d", bd: "rgba(43,122,94,.28)",
-      modules: "DiT Geo Head (F, ρ, N) · r=64 + Map Emb.", params: "681.1M params",
-      datasets: ["SceneNet-RGBD", "ARKitScenes", "OmniWorld-Game", "TartanAir", "TUM RGB-D", "vKITTI 2", "LaMAR", "MegaDepth"],
+      modules: "Geometry head (F, ρ, N) + LoRA on the last two DiT blocks", params: "LoRA r=64",
+      datasets: ["SceneNet-RGBD", "ARKitScenes", "OmniWorld-Game", "TartanAir", "TUM RGB-D", "vKITTI 2", "NYUv2 (train)", "ETH3D (train)", "LaMAR", "MegaDepth"],
     },
     {
       id: 5, num: "STAGE 5", title: "World Simulation",
       color: "#0e7490", bg: "rgba(14,116,144,.09)", tint: "rgba(14,116,144,.045)", fg: "#155e75", bd: "rgba(14,116,144,.28)",
-      modules: "V-JEPA 2.1 Predictor + State Bridges + 3D Branch", params: "92.4M + 268.6M + 2.9M",
-      datasets: ["Static Orbits", "DL3DV", "ScanNet", "RealEstate10K", "OmniWorld-Game", "uCO3D"],
+      modules: "V-JEPA 2.1 predictor + state bridges (268.6M) + point-cloud branch", params: "92.4M predictor",
+      datasets: ["ScanNet", "DL3DV", "Static Orbits", "RealEstate10K", "OmniWorld-Game", "uCO3D"],
     },
     {
       id: 6, num: "STAGE 6", title: "CoGT Closed Loop",
       color: "#b45309", bg: "rgba(180,83,9,.09)", tint: "rgba(180,83,9,.045)", fg: "#78350f", bd: "rgba(180,83,9,.28)",
-      modules: "Map Encoder + Spatial Fusion + Field Fit Loop", params: "26.8M + 45.2M",
-      datasets: ["VSI-590K", "CoVT", "Puffin-4M", "Puffin-Cam-15M"],
+      modules: "Map encoder + SGF + VLM LoRA r=64", params: "45.2M SGF",
+      datasets: ["Puffin-Cam-15M", "Puffin-4M", "VSI-590K", "SAT", "CoVT", "MindCube", "VSI-10K", "VSR"],
     },
   ];
-  const CORPUS_18 = [
+  const CORPUS_DATA = [
     { name: "Puffin-Traj-1M", size: "102.3M" },
     { name: "Puffin-Cam-15M", size: "15.3M" },
     { name: "Puffin-4M", size: "4.0M" },
@@ -538,11 +494,19 @@
     { name: "OmniWorld-Game", size: "406K" },
     { name: "uCO3D", size: "237K" },
     { name: "TartanAir", size: "232K" },
+    { name: "SAT", size: "158K" },
     { name: "CoVT", size: "150K" },
+    { name: "The Cauldron", size: "142K" },
     { name: "MegaDepth", size: "130K" },
     { name: "TUM RGB-D", size: "56K" },
     { name: "vKITTI 2", size: "26K" },
     { name: "LaMAR", size: "19K" },
+    { name: "MindCube", size: "10K" },
+    { name: "VSI-10K", size: "9.5K" },
+    { name: "VSR", size: "3.5K" },
+    { name: "NYUv2 (train)", size: "795" },
+    { name: "OpenPano", size: "576" },
+    { name: "ETH3D (train)", size: "376" },
   ];
 
   const trainFlowWrap = document.querySelector(".train-flow-wrap");
@@ -606,7 +570,7 @@
       c.addEventListener("click", () => focusStage(st));
       trainGrid.appendChild(c);
     });
-    CORPUS_18.forEach((ds) => {
+    CORPUS_DATA.forEach((ds) => {
       const p = document.createElement("div");
       p.className = "ds-pill";
       p.dataset.ds = ds.name;
@@ -629,11 +593,11 @@
 
   // ---------- 6. Interactive Closed-Loop Camera Feedback ----------
   const FB_CASES = [
-    { title: "Garage · Pitch −18.0°", drop: "−76%", detail: "Open-loop Iter 1 reaches −12.1° (5.9° error); 1-step CoGT feedback revises to −16.6° (1.4° error, −76%).", r: 0 },
+    { title: "Garage · Pitch −18.0°", drop: "−76%", detail: "Open-loop Iter 1 reaches −12.1° (5.9° error); one feedback step revises to −16.6° (1.4° error, −76%).", r: 0 },
     { title: "Garage · Roll +18.0°", drop: "−68%", detail: "Open-loop Iter 1 overshoots to +20.5° (2.5° error); 1-step feedback corrects to +17.2° (0.8° error, −68%).", r: 1 },
-    { title: "Hallway · Roll +17.0°", drop: "−38%", detail: "Tilted hallway target (+11.8° roll): Iter 1 drifts 2.6°; closed-loop Iter 2 cuts error to 1.6° (−38%).", r: 2 },
+    { title: "Hallway · Roll +17.0°", drop: "+14%", detail: "Roll error increased from 2.2° to 2.5° after feedback.", r: 2 },
     { title: "Street SUV · Roll +17.0°", drop: "−93%", detail: "Roll error drops from 3.0° down to 0.2° (−93%) in a single residual revision step (η = 0.85).", r: 3 },
-    { title: "Barbershop · Pitch +17.0°", drop: "−36%", detail: "Upward pitch from −10.4° to +6.6°: Iter 1 falls short (+1.0°), Iter 2 reaches +10.0° (−36% error).", r: 4 },
+    { title: "Barbershop · Pitch +17.0°", drop: "−39%", detail: "Pitch error fell from 5.6° to 3.4° after feedback.", r: 4 },
   ];
   const fbChips = document.getElementById("fb-chips");
   const fbIter1 = document.getElementById("fb-iter1");
@@ -688,7 +652,7 @@
         depth:   { pred: "static/img/dense/dense_0_4.jpg", ref: "static/img/dense/dense_0_3.jpg", name: "Inverse Depth ρ" },
         normals: { pred: "static/img/dense/dense_0_6.jpg", ref: "static/img/dense/dense_0_5.jpg", name: "Surface Normals N" },
       },
-      note: "Hole-free depth & normals around foreground tripod legs and carved granite lettering where DA3/sensor maps drop out.",
+      note: "Dense depth & normals around foreground tripod legs and carved granite lettering where DA3/sensor maps drop out.",
     },
     {
       label: "Urban Street · Tilted Sign",
@@ -707,7 +671,7 @@
         depth:   { pred: "static/img/dense/dense_gt_0_2.jpg", ref: "static/img/dense/dense_gt_0_1.jpg", name: "Inverse Depth ρ" },
         normals: { pred: "static/img/dense/dense_gt_0_4.jpg", ref: "static/img/dense/dense_gt_0_3.jpg", name: "Surface Normals N" },
       },
-      note: "Zero-shot NYUv2: completes missing Kinect sensor dropouts cleanly with smooth planar bedding & wall normals.",
+      note: "NYUv2 test split. Compare the predicted depth and surface normals in regions with missing Kinect measurements.",
     },
     {
       label: "NYUv2 Living Room",
@@ -734,7 +698,7 @@
         depth:   { pred: "static/img/dense/dense_gt_4_2.jpg", ref: "static/img/dense/dense_gt_4_1.jpg", name: "Inverse Depth ρ" },
         normals: { pred: "static/img/dense/dense_gt_4_4.jpg", ref: "static/img/dense/dense_gt_4_3.jpg", name: "Surface Normals N" },
       },
-      note: "Zero-shot NYUv2 evaluation: 0.992 δ₁ depth accuracy and 12.3° mean surface normal error.",
+      note: "NYUv2 test split: 0.987 δ₁ depth accuracy and 12.3° mean surface normal error.",
     },
   ];
   let geoSceneIdx = 0;
@@ -1095,13 +1059,22 @@
 
   // ---------- 8. Spatial Reasoning 4-Benchmark Auto-Carousel Gallery (Transparent Dark-Native Cards) ----------
   const SR_ORDER = ["cvbench", "blink", "mmsi", "vsi"];
+  function metricScale(unit, min, max, direct, cogt, truth) {
+    const position = value => 100 * (value - min) / (max - min);
+    return {
+      label: min + "–" + max + " " + unit,
+      gt: "GT = " + truth + " " + unit,
+      d: position(direct), c: position(cogt), g: position(truth)
+    };
+  }
+
   const SR_VIEWS = {
     cvbench: {
       bench: "CV-Bench",
       title: "Single-Image 2D & 3D Geometric QA",
       sub: "2D spatial relation & counting, plus 3D depth & metric distance via (F, ρ, N) sketchpads",
-      delta: "Direct 86.2% → CoGT 87.4% (+1.2%)",
-      cap: "<b>CV-Bench (86.2% → 87.4%):</b> Conditioning on self-generated (<i>F</i>, <i>&rho;</i>, <i>N</i>) sketchpads resolves 2D spatial relations, visual counting, relative depth, and metric distance.",
+      delta: "Direct 86.7% → CoGT 87.4% (+0.7 pp)",
+      cap: "<b>CV-Bench (86.7% → 87.4%):</b> Conditioning on self-generated (<i>F</i>, <i>&rho;</i>, <i>N</i>) sketchpads resolves 2D spatial relations, visual counting, relative depth, and metric distance.",
       items: [
         {
           title: "2D Spatial Relation", tag: "Direct ✗ → CoGT ✓", tagCls: "fix",
@@ -1122,51 +1095,51 @@
           rgb: "static/img/reasoning/crops/cvbench_2_rgb.png",
           maps: "static/img/reasoning/crops/cvbench_2_maps.png",
           q: "Closer to the camera: keyboard (red box) or chair (blue box)? (A) keyboard (B) chair",
-          direct: "Direct: Pose drift ✗", directCls: "bad", cogt: "CoGT: (A) keyboard ✓"
+          direct: "Direct not reported", directCls: "neutral", cogt: "CoGT: (A) keyboard ✓"
         },
         {
           title: "3D Metric Distance", tag: "Anchored ✓", tagCls: "fix",
           rgb: "static/img/reasoning/crops/cvbench_3_rgb.png",
           maps: "static/img/reasoning/crops/cvbench_3_maps.png",
-          q: "Closer to the lamp (red): night stand (blue) or chair (green)? (A) night stand (B) chair",
-          direct: "Direct: Pose drift ✗", directCls: "bad", cogt: "CoGT: (A) night stand ✓"
+          q: "Closer to the lamp (red): nightstand (blue) or chair (green)? (A) nightstand (B) chair",
+          direct: "Direct not reported", directCls: "neutral", cogt: "CoGT: (A) nightstand ✓"
         }
       ]
     },
     blink: {
       bench: "BLINK",
       title: "Fine-Grained Perceptual & 3D Surface Geometry",
-      sub: "Held-out unseen split (protected600): relative depth, tight 3D localization, surface albedo, and 3D support",
-      delta: "Direct 48.08% → CoGT 50.08% (+2.00%)",
-      cap: "<b>BLINK Validation (48.08% → 50.08% across 14 subtasks):</b> Sharpest gains on depth (82.26%), object localization (67.21%), spatial relation (81.12%), and reflectance (52.99%).",
+      sub: "Full validation set · 1,901 questions · Mean accuracy across 14 tasks",
+      delta: "Direct 70.46% → CoGT 72.96% (+2.50 pp)",
+      cap: "BLINK validation accuracy rises from 70.46% with Direct to 72.96% with CoGT (+2.50 percentage points). Each example shows the reference answer and results for its task.",
       items: [
         {
-          title: "Relative Depth", tag: "Task: 75.0% → 82.3%", tagCls: "ok",
+          title: "Relative Depth", tag: "Answer (A)", tagCls: "ok",
           rgb: "static/img/reasoning/crops/blink_0_rgb.png",
           maps: "static/img/reasoning/crops/blink_0_maps.png",
           q: "Which circled point on the image is closer to the camera? (A) A is closer (B) B is closer",
-          direct: "Direct: (A) A is closer ✓", directCls: "neutral", cogt: "CoGT: (A) A is closer ✓"
+          direct: "Direct: 118/124 (95.16%)", directCls: "good", cogtCls: "neutral", cogt: "CoGT: 116/124 (93.55%)"
         },
         {
-          title: "Object Localization", tag: "Task: 61.5% → 67.2%", tagCls: "ok",
+          title: "Object Localization", tag: "Answer (A)", tagCls: "ok",
           rgb: "static/img/reasoning/crops/blink_1_rgb.png",
           maps: "static/img/reasoning/crops/blink_1_maps.png",
           q: "Which bounding box more accurately encloses the cow? (A) Box A (green) (B) Box B (red)",
-          direct: "Direct: (A) Box A ✓", directCls: "neutral", cogt: "CoGT: (A) Box A ✓"
+          direct: "Direct: 87/122 (71.31%)", directCls: "neutral", cogt: "CoGT: 91/122 (74.59%)"
         },
         {
-          title: "Relative Reflectance", tag: "Task: 48.5% → 53.0%", tagCls: "ok",
+          title: "Relative Reflectance", tag: "Answer (B)", tagCls: "ok",
           rgb: "static/img/reasoning/crops/blink_2_rgb.png",
           maps: "static/img/reasoning/crops/blink_2_maps.png",
           q: "Ignoring shading, which point has darker surface albedo? (A) A (B) B (C) Same",
-          direct: "Direct: (B) B is darker ✓", directCls: "neutral", cogt: "CoGT: (B) B is darker ✓"
+          direct: "Direct: 90/134 (67.16%)", directCls: "neutral", cogt: "CoGT: 95/134 (70.90%)"
         },
         {
-          title: "3D Spatial Relation", tag: "Task: 76.9% → 81.1%", tagCls: "ok",
+          title: "Spatial Relation", tag: "Answer (B)", tagCls: "ok",
           rgb: "static/img/reasoning/crops/blink_3_rgb.png",
           maps: "static/img/reasoning/crops/blink_3_maps.png",
           q: "Considering 3D support and depth, is the cat on the chair? (A) yes (B) no",
-          direct: "Direct: (B) no ✓", directCls: "neutral", cogt: "CoGT: (B) no ✓"
+          direct: "Direct: 137/143 (95.80%)", directCls: "good", cogt: "CoGT: 137/143 (95.80%)"
         }
       ]
     },
@@ -1174,7 +1147,7 @@
       bench: "MMSI-Bench",
       title: "Multi-Image Cross-View Spatial & Frame Reasoning",
       sub: "Camera-object pose, cross-room doorway navigation, cardinal orientation, and 3D camera rotation",
-      delta: "Direct 35.4% → CoGT 37.2% (+1.8%)",
+      delta: "Direct 35.4% → CoGT 37.2% (+1.8 pp)",
       cap: "<b>MMSI-Bench (35.4% → 37.2% Multi-Image Cross-View QA):</b> Resolves camera-object relative pose, cross-room doorway navigation, and 3D camera ego-motion.",
       items: [
         {
@@ -1202,7 +1175,7 @@
           title: "Camera Ego-Motion", tag: "3D Rotation ✓", tagCls: "ok",
           rgb: "static/img/reasoning/crops/mmsi_3_rgb.png",
           maps: "static/img/reasoning/crops/mmsi_3_maps.png",
-          q: "From Figure 1 to Figure 2, in which direction does the camera mainly rotate? (A) Right (C) Left",
+          q: "From Figure 1 to Figure 2, in which direction does the camera mainly rotate? (A) Right (B) Down (C) Left (D) Up",
           direct: "Direct: (A) Right ✓", directCls: "neutral", cogt: "CoGT: (A) Right ✓"
         }
       ]
@@ -1210,28 +1183,28 @@
     vsi: {
       bench: "VSI-Bench",
       title: "Embodied 3D Video & Metric Spatial Reasoning",
-      sub: "32-frame indoor walkthroughs: metric distance (m), object dimension (cm), room area (m²), and 3D ego-quadrant",
-      delta: "Direct 73.85% → CoGT 76.50% (+2.65%)",
-      cap: "<b>VSI-Bench 32-Frame Embodied Video QA (73.85% → 76.50%):</b> Cuts metric distance error by −78%, object size error by −77%, and room floor area error by −85%.",
+      sub: "Indoor walkthroughs: metric distance (m), object dimension (cm), room area (m²), and 3D ego-quadrant",
+      delta: "Direct 73.85% → CoGT 76.50% (+2.65 points)",
+      cap: "<b>VSI-Bench Video QA (73.85% → 76.50%):</b> In the three examples, absolute errors fall by 78% for distance, 77% for object size and 85% for floor area.",
       items: [
         {
           title: "Metric Distance (3D)", tag: "−78% metric error", tagCls: "fix",
           grid: "static/img/reasoning/crops/vsi_0_grid.png",
-          scale: { label: "Scale (m)", gt: "GT = 2.7 m", d: 78, c: 56, g: 50 },
+          scale: metricScale("m", 1, 5, 3.6, 2.9, 2.7),
           q: "Closest-point 3D distance between the bookshelf (#1) and sofa (#10), in meters?",
           direct: "Direct: 3.6 m", directCls: "bad", cogt: "CoGT: 2.9 m (GT 2.7 m)"
         },
         {
           title: "3D Object Size", tag: "−77% size error", tagCls: "fix",
           grid: "static/img/reasoning/crops/vsi_1_grid.png",
-          scale: { label: "Scale (cm)", gt: "GT = 133 cm", d: 42, c: 70, g: 77 },
+          scale: metricScale("cm", 80, 150, 107, 127, 133),
           q: "Length of the longest dimension of the door (#7), measured in centimeters?",
           direct: "Direct: 107 cm", directCls: "bad", cogt: "CoGT: 127 cm (GT 133 cm)"
         },
         {
           title: "Room Floor Area", tag: "−85% area error", tagCls: "fix",
           grid: "static/img/reasoning/crops/vsi_2_grid.png",
-          scale: { label: "Scale (m²)", gt: "GT = 26.1 m²", d: 84, c: 61, g: 56 },
+          scale: metricScale("m²", 15, 35, 32.1, 27.0, 26.1),
           q: "Total floor area of this room (in m²) estimated across the walkthrough?",
           direct: "Direct: 32.1 m²", directCls: "bad", cogt: "CoGT: 27.0 m² (GT 26.1 m²)"
         },
@@ -1329,12 +1302,12 @@
           </div>
         </div>
         <div class="sr-typing-row" id="sr-typing" style="display:none">
-          <span>Generating CoGT Sketchpad (F, ρ, N)</span>
+          <span>Viewing geometric evidence</span>
           <span class="sr-typing-dot"></span><span class="sr-typing-dot"></span><span class="sr-typing-dot"></span>
         </div>
         <div class="sr-bubble bot" id="sr-bot-bubble" style="display:none">
           <div class="sr-who">
-            <span>SpatialWM · COGT GROUNDED RESPONSE</span>
+            <span>${key === "blink" ? "BLINK · REFERENCE ANSWER" : "SpatialWM · CoGT RESPONSE"}</span>
             <span class="sr-tag ${it.tagCls}">${it.tag}</span>
           </div>
           ${it.maps ? `<img class="sr-maps" src="${it.maps}" alt="F, rho, N geometric sketchpads">` : ""}
@@ -1342,7 +1315,7 @@
           <p class="sr-a-txt" id="sr-a-type"></p>
           <div class="sr-ans" id="sr-ans-pills" style="display:none">
             <span class="sr-pill ${it.directCls}">${it.direct}</span>
-            <span class="sr-pill good">${it.cogt}</span>
+            <span class="sr-pill ${it.cogtCls || "good"}">${it.cogt}</span>
           </div>
         </div>
       </div>`;
@@ -1361,9 +1334,9 @@
     const aEl = document.getElementById("sr-a-type");
     const pillsEl = document.getElementById("sr-ans-pills");
 
-    const botSummary = it.maps
-      ? "Conditioning Qwen3-VL on self-generated (F, ρ, N) sketchpad geometry resolves the spatial relation:"
-      : "Fusing 3D sketchpads across frames recovers metric room geometry:";
+    const botSummary = key === "blink"
+      ? it.title + " accuracy on the full BLINK validation set"
+      : it.direct === "Direct not reported" ? "CoGT prediction" : "Direct and CoGT predictions";
 
     typeText(qEl, it.q, 24, runId, () => {
       if (typingEl) typingEl.style.display = "inline-flex";
@@ -1746,19 +1719,19 @@
 
   // ---------- 11. Discrete Viewpoint Jumps (8 cases -> Jump-Frame Showcase, no drag slider) ----------
   const DISCRETE_SCENES = [
-    { label: "Hardware Store", queries: [{ prefix: "traj_c1", qLabel: "Jump Query 1" }], tag: "+3.50 dB PSNR (16.52 → 20.02 dB)" },
-    { label: "Atrium Skylight", queries: [{ prefix: "traj_c2", qLabel: "Jump Query 1" }], tag: "+3.50 dB PSNR (16.52 → 20.02 dB)" },
-    { label: "Pantry Shelf", queries: [{ prefix: "traj_m1", qLabel: "Jump Query 1" }], tag: "+3.50 dB PSNR (16.52 → 20.02 dB)" },
-    { label: "Sports Store", queries: [{ prefix: "traj_m2", qLabel: "Jump Query 1" }], tag: "+3.50 dB PSNR (16.52 → 20.02 dB)" },
-    { label: "Garden Pavilion", queries: [{ prefix: "xview_c1", qLabel: "Cross-View Jump" }], tag: "+7.74 dB PSNR (10.50 → 18.25 dB)" },
-    { label: "Coastal Path", queries: [{ prefix: "xview_c2", qLabel: "Cross-View Jump" }], tag: "+7.74 dB PSNR (10.50 → 18.25 dB)" },
+    { label: "Hardware Store", queries: [{ prefix: "traj_c1", qLabel: "Jump Query 1" }], tag: "Trajectory mean PSNR · 16.522 → 20.017 dB (+3.50 dB)" },
+    { label: "Atrium Skylight", queries: [{ prefix: "traj_c2", qLabel: "Jump Query 1" }], tag: "Trajectory mean PSNR · 16.522 → 20.017 dB (+3.50 dB)" },
+    { label: "Pantry Shelf", queries: [{ prefix: "traj_m1", qLabel: "Jump Query 1" }], tag: "Trajectory mean PSNR · 16.522 → 20.017 dB (+3.50 dB)" },
+    { label: "Sports Store", queries: [{ prefix: "traj_m2", qLabel: "Jump Query 1" }], tag: "Trajectory mean PSNR · 16.522 → 20.017 dB (+3.50 dB)" },
+    { label: "Garden Pavilion", queries: [{ prefix: "xview_c1", qLabel: "Cross-View Jump" }], tag: "Cross-view mean PSNR · 10.501 → 18.245 dB (+7.74 dB)" },
+    { label: "Coastal Path", queries: [{ prefix: "xview_c2", qLabel: "Cross-View Jump" }], tag: "Cross-view mean PSNR · 10.501 → 18.245 dB (+7.74 dB)" },
     {
       label: "Mountain Ridge · 2 Jumps",
       queries: [
         { prefix: "xview_m1", qLabel: "Jump Query 1 / 2" },
         { prefix: "xview_m2", qLabel: "Jump Query 2 / 2" }
       ],
-      tag: "+7.74 dB PSNR (10.50 → 18.25 dB)"
+      tag: "Cross-view mean PSNR · 10.501 → 18.245 dB (+7.74 dB)"
     },
   ];
   const discChips = document.getElementById("disc-chips");
@@ -1803,7 +1776,7 @@
     discFrozen.src = `static/img/world/${q.prefix}_2.jpg`;
     discOurs.src = `static/img/world/${q.prefix}_3.jpg`;
     if (discJumpBadge) discJumpBadge.textContent = `${q.qLabel} · JEPA Z`;
-    discNote.textContent = `${sc.label} · ${sc.tag} — JEPA predictive state Z synthesizes discrete viewpoint jumps directly from Anchor I without geometric drift.`;
+    discNote.textContent = `${sc.label} · ${sc.tag} · Frozen H3 vs. SpatialWM over 128 clips.`;
   }
 
   if (discChips) {
@@ -2050,21 +2023,21 @@
   const TEASER_BRANCHES = {
     cam: {
       title: "Camera Perception",
-      metric: "31/36 #1",
+      metric: "Top or tied · 36/36",
       vid: "static/video/pillars/cam.mp4",
       poster: "static/video/pillars/cam.jpg",
       color: "#9f3e52",
       mods: ["image", "cam"],
-      lanes: ["und"],
-      cogt: false,
-      toks: ["img", "c"],
+      lanes: ["und", "gen"],
+      cogt: true,
+      toks: ["img", "c", "F", "rho", "N"],
       href: "#camera",
       jump: "Inspect Pillar ↓",
-      desc: "<b>Camera Perception (31/36 #1):</b> Estimates camera <i>roll, pitch, vFoV</i> alongside dense perspective fields <i>F</i> with closed-loop residual feedback (−41.9% error)."
+      desc: "<b>Camera Perception:</b> CoGT estimates roll, pitch and vertical field of view. The internal estimator measures a 41.9% drop in mean camera-control error after one feedback step across 128 clips."
     },
     geo: {
       title: "3D Geometry",
-      metric: "0.992 δ₁ · 12.3°",
+      metric: "0.987 δ₁ · 12.3°",
       vid: "static/video/pillars/geo.mp4",
       poster: "static/video/pillars/geo.jpg",
       color: "#2b7a5e",
@@ -2074,7 +2047,7 @@
       toks: ["grid", "pts", "F", "rho", "N"],
       href: "#geometry",
       jump: "Inspect Pillar ↓",
-      desc: "<b>3D Geometry (NYUv2 0.992 &delta;₁):</b> Jointly predicts hole-free perspective fields <i>F</i>, inverse depth <i>&rho;</i>, surface normals <i>N</i>, and intrinsic-free lifted 3D point clouds."
+      desc: "<b>3D Geometry (NYUv2 0.987 &delta;₁):</b> SpatialWM predicts perspective fields <i>F</i>, inverse depth <i>&rho;</i> and surface normals <i>N</i>. It lifts depth to 3D with estimated intrinsics."
     },
     qa: {
       title: "Spatial Reasoning",
@@ -2092,7 +2065,7 @@
     },
     sim: {
       title: "World Simulation",
-      metric: "79.0 Qual · 7.98 WMB",
+      metric: "81.2 Qual · 8.45 WMB",
       vid: "static/video/pillars/sim.mp4",
       poster: "static/video/pillars/sim.jpg",
       color: "#2563a8",
@@ -2102,7 +2075,7 @@
       toks: ["img", "txt", "c", "grid", "pts", "F", "rho", "N", "It"],
       href: "#world",
       jump: "Inspect Pillar ↓",
-      desc: "<b>World Simulation (79.0 Qual · 7.98 WMB):</b> Decoupled camera &amp; time queries power 24 fps 6-DoF rollouts, discrete space jumps, and bullet-time exploration."
+      desc: "<b>World Simulation (81.2 WBench quality · 8.45 WorldModelBench):</b> Separate camera and time queries enable continuous camera control, discrete viewpoint changes and fixed-time generation."
     }
   };
   const TEASER_ORDER = ["cam", "geo", "qa", "sim"];
@@ -2330,7 +2303,6 @@
     });
     document.querySelectorAll("[data-bars]").forEach(animateBars);
     document.querySelectorAll("[data-vbars]").forEach(animateVBars);
-    animateCountups(document);
   }
   if (traceRoute && archChoiceBtns.length) {
     lockedArchRoute = traceRoute;
